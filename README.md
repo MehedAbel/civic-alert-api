@@ -23,7 +23,7 @@ A web application that allows users to report different kinds of problems occuri
 
 ## To Run Application
 **Prerequisites**: 
-- JDK 21
+- JDK 25
 - Maven
 - PostgreSQL
 
