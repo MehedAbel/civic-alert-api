@@ -53,6 +53,12 @@ public class ReportService {
     private List<String> saveImages(MultipartFile[] images) {
         List<String> imagePaths = new ArrayList<>();
 
+        try {
+            Files.createDirectories(Paths.get(uploadPath));
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to create upload directory: " + e.getMessage(), e);
+        }
+
         for (MultipartFile image : images) {
             if (!image.isEmpty()) {
                 try {

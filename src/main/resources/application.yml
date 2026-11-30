@@ -1,3 +1,7 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native
+
 spring:
   application:
     name: CivicAlert
@@ -6,9 +10,9 @@ spring:
       name: ronald
       password: pass
   datasource:
-    url: jdbc:postgresql://localhost:5432/civic_alert
-    username: postgres
-    password: "0000"
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/civic_alert}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:0000}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -19,4 +23,7 @@ spring:
       max-request-size: 250MB
 
 upload:
-  path: ./uploads
+  path: ${UPLOAD_PATH:./uploads}
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
