@@ -74,9 +74,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "const response = pm.response;",
-                  "const responseBody = response.json();",
-                  "if (responseBody.accessToken) {",
-                  "    pm.collectionVariables.set(\"token\", responseBody.accessToken);",
+                  "const loginResponseBody = response.json();",
+                  "if (loginResponseBody.accessToken) {",
+                  "    pm.collectionVariables.set(\"token\", loginResponseBody.accessToken);",
                   "}",
                   "",
                   "pm.test(\"Status 200 - Login Successful\", function () {",
@@ -84,11 +84,11 @@
                   "});",
                   "",
                   "pm.test(\"All necessary properties returned\", () => {",
-                  "    pm.expect(responseBody).to.have.property(\"firstName\");",
-                  "    pm.expect(responseBody).to.have.property(\"lastName\");",
-                  "    pm.expect(responseBody).to.have.property(\"email\");",
-                  "    pm.expect(responseBody).to.have.property(\"accessToken\");",
-                  "    pm.expect(responseBody).to.have.property(\"roles\");",
+                  "    pm.expect(loginResponseBody).to.have.property(\"firstName\");",
+                  "    pm.expect(loginResponseBody).to.have.property(\"lastName\");",
+                  "    pm.expect(loginResponseBody).to.have.property(\"email\");",
+                  "    pm.expect(loginResponseBody).to.have.property(\"accessToken\");",
+                  "    pm.expect(loginResponseBody).to.have.property(\"roles\");",
                   "});",
                   ""
                 ]
@@ -100,7 +100,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"email\": \"non@non.com\",\r\n  \"password\": \"123456nN\"\r\n}",
+              "raw": "{\r\n  \"email\": \"{{userEmail}}\",\r\n  \"password\": \"123456aA\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
