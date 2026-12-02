@@ -1,0 +1,417 @@
+{
+  "info": {
+    "_postman_id": "56a67943-f934-4f77-83a6-3d3b94df3e15",
+    "name": "Civic Alert",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "33332411"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uniqueEmail = `nom.${Date.now()}@nom.com`;",
+                  "pm.collectionVariables.set(\"userEmail\", uniqueEmail);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns user with all necessary properties\", () => {",
+                  "    const res = pm.response.json();",
+                  "",
+                  "    pm.expect(res).to.have.property(\"firstName\");",
+                  "    pm.expect(res).to.have.property(\"lastName\");",
+                  "    pm.expect(res).to.have.property(\"email\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"firstName\": \"john\",\r\n    \"lastName\": \"doe\",\r\n    \"email\": \"{{userEmail}}\",\r\n    \"password\": \"123456aA\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response;",
+                  "const responseBody = response.json();",
+                  "if (responseBody.accessToken) {",
+                  "    pm.collectionVariables.set(\"token\", responseBody.accessToken);",
+                  "}",
+                  "",
+                  "pm.test(\"Status 200 - Login Successful\", function () {",
+                  "    response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"All necessary properties returned\", () => {",
+                  "    pm.expect(responseBody).to.have.property(\"firstName\");",
+                  "    pm.expect(responseBody).to.have.property(\"lastName\");",
+                  "    pm.expect(responseBody).to.have.property(\"email\");",
+                  "    pm.expect(responseBody).to.have.property(\"accessToken\");",
+                  "    pm.expect(responseBody).to.have.property(\"roles\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"non@non.com\",\r\n  \"password\": \"123456nN\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Create Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Report created - Status 201\", () => {",
+                  "    const res = pm.response;",
+                  "    res.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "report",
+                  "value": "{\"title\":\"pothole\",\"description\":\"huge pothole\",\"category\":\"Infrastructure\",\"latitude\":43.2368,\"longitude\":27.1025}",
+                  "type": "text"
+                },
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/jonathan/Pictures/1075926.jpg",
+                    "/C:/Users/jonathan/Pictures/1264881.jpg",
+                    "/C:/Users/jonathan/Pictures/1285026.jpg"
+                  ],
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "report"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Reports",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response;",
+                  "",
+                  "pm.test(\"Reports returned - Status 200\", () => {",
+                  "    res.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/report/all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "report",
+                "all"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Reports by Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response;",
+                  "",
+                  "pm.test(\"Reports returned - Status 200\", () => {",
+                  "    res.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Reports belong to same category\", () => {",
+                  "    const reports = res.json();",
+                  "    const category = pm.collectionVariables.get(\"category\");",
+                  "    reports.forEach(r => pm.expect(r.category).to.eql(category));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/report/all-by-category/Infrastructure",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "report",
+                "all-by-category",
+                "Infrastructure"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Reports by Username",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response;",
+                  "",
+                  "pm.test(\"Reports returned - Status 200\", () => {",
+                  "    res.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Reports belong to same user\", () => {",
+                  "    const reports = res.json();",
+                  "    const email = pm.collectionVariables.get(\"userEmail\");",
+                  "    reports.forEach(r => pm.expect(r.username).to.eql(email));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/report/all-by-username/{{userEmail}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "report",
+                "all-by-username",
+                "{{userEmail}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Report by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response;",
+                  "",
+                  "pm.test(\"Report deleted - Status 200\", () => {",
+                  "    res.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/report/{{reportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "report",
+                "{{reportId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "email"
+    },
+    {
+      "key": "userEmail",
+      "value": ""
+    },
+    {
+      "key": "category",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "reportId",
+      "value": ""
+    }
+  ]
+}
