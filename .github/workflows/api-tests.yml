@@ -1,0 +1,74 @@
+name: API Integration Tests (Newman)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  postman-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: civic_alert
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: "0000"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build application
+        run: chmod +x mvnw && ./mvnw clean package -DskipTests
+
+      - name: Start Spring Boot API
+        env:
+          PORT: "8080"
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/civic_alert
+          SPRING_DATASOURCE_USERNAME: postgres
+          SPRING_DATASOURCE_PASSWORD: "0000"
+          UPLOAD_PATH: ./uploads
+        run: |
+          nohup java -jar target/*.jar > app.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://localhost:8080/api/auth/login; then
+              echo "API ready on localhost:8080"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat app.log
+          exit 1
+
+      - name: Run Postman tests with Newman
+        run: >
+          npx -y newman run postman/CivicAlert.postman_collection.json
+          --folder "Auth"
+          --env-var "baseUrl=http://localhost:8080"
+
+      - name: Show API logs if tests fail
+        if: failure()
+        run: cat app.log
