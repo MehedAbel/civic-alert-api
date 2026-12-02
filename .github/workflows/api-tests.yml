@@ -2,9 +2,15 @@ name: API Integration Tests (Newman)
 
 on:
   push:
-    branches: [test-postman]
+    branches:
+      - main
+      - azure
+      - dev
   pull_request:
-    branches: [test-postman]
+    branches:
+      - main
+      - azure
+      - dev
 
 jobs:
   postman-tests:
